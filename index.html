@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#09111a">
+  <meta name="description" content="The Survey: a peaceful strategy and exploration game. Analyze signals, chart new worlds, lead expeditions and export your own galaxy map.">
+  <title>The Survey - A quiet frontier</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="topbar">
+      <div class="brand"><div class="brand-icon" aria-hidden="true"><span></span></div><div><span class="eyebrow">A QUIET FRONTIER</span><div class="brand-name">THE SURVEY <span class="brand-star">✳</span></div></div></div>
+      <div class="resources" aria-label="Expedition resources">
+        <div class="resource"><span class="resource-symbol material">◈</span><div><small>SUPPLIES</small><strong id="matValue">—</strong></div></div>
+        <div class="resource"><span class="resource-symbol science">◇</span><div><small>KNOWLEDGE</small><strong id="dataValue">—</strong></div></div>
+        <div class="resource"><span class="resource-symbol fuel">✦</span><div><small>FUEL</small><strong id="fuelValue">—</strong></div></div>
+      </div>
+        <div class="header-actions">
+        <button class="quiet-button desktop-save" data-action="save" title="Download your expedition save">Save</button>
+        <button class="quiet-button desktop-save" data-action="load" title="Load an expedition save">Load</button>
+        <button class="quiet-button settings-trigger" data-action="settings" aria-label="Open settings" title="Expedition settings"><span aria-hidden="true">⚙</span><span class="settings-label">Settings</span></button>
+        <button class="button-accent" data-action="export" title="Download your discovered galaxy as a map file">Export map <span>↗</span></button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <main class="map-panel" aria-label="Explore the galaxy">
+        <div class="map-topline"><div class="map-kicker"><span class="live-dot"></span><span>CHARTING IN PROGRESS</span></div><div class="map-id" id="mapId">GALACTIC SURVEY // 000</div></div>
+        <canvas id="galaxyCanvas" aria-label="Interactive chart of discovered planets and uncharted signals"></canvas>
+        <div class="map-overlay-top"><div class="map-heading"><span class="tiny-label">KNOWN SPACE</span><h1 id="mapTitle">The uncharted expanse</h1><p id="mapSubtitle">Your next discovery is out there.</p></div></div>
+        <div class="map-tools" aria-label="Map zoom controls">
+          <button data-action="zoomIn" aria-label="Zoom in">+</button><button data-action="zoomOut" aria-label="Zoom out">−</button><button data-action="recenter" aria-label="Recenter chart">⌖</button>
+        </div>
+        <div class="map-bottomline"><div class="map-legend"><span><i class="legend-dot discovered"></i>Charted</span><span><i class="legend-dot signal"></i>Signal</span><span><i class="legend-line"></i>Route</span></div><span class="map-tip">DRAG TO PAN · SCROLL TO ZOOM</span></div>
+        <div class="frontier-strip"><div class="frontier-title"><span class="tiny-label">TAP A SIGNAL</span><b id="signalCount">0</b></div><div class="signal-list" id="signalList"><span class="muted">Begin an expedition to chart your first world.</span></div></div>
+      </main>
+
+      <aside class="sidebar">
+        <div class="status-strip"><div><small>EXPEDITION CYCLE</small><b id="cycleValue">01</b></div><div><small>WORLDS CHARTED</small><b id="worldValue">1</b></div><div><small>FIELD STUDIES</small><b id="settlementValue">1</b></div></div>
+        <div class="progress-track"><span id="progressFill"></span></div>
+        <nav class="tab-nav" aria-label="Game panels"><button class="active" data-tab="world">WORLD</button><button data-tab="research">RESEARCH</button><button data-tab="journal">JOURNAL</button></nav>
+        <div class="side-body" id="sideBody"></div>
+        <footer class="side-footer"><button class="button-outline" data-action="advance">⟳ &nbsp;Advance a cycle <span id="incomePreview">+ income</span></button><div class="footer-buttons"><button data-action="help">How to play</button><button data-action="finish">End expedition</button><button data-action="new">New voyage</button></div><div class="mobile-save"><button data-action="save">Save voyage</button><button data-action="load">Load voyage</button></div></footer>
+      </aside>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="startOverlay">
+    <div class="start-modal"><div class="modal-decoration" aria-hidden="true"><div class="orbital-a"></div><div class="orbital-b"></div><div class="orbital-core"></div><div class="orbit-small"></div></div><div class="start-content">
+      <div class="tiny-label accent-label">THE SURVEY · EXPEDITION 001</div>
+      <h2>A galaxy to make<br><em>your own.</em></h2>
+      <p>Follow faint signals into the unknown. Decide which leads deserve analysis, which planets to survey in depth, and where a settlement is actually worth establishing.</p>
+      <div class="form-grid"><label>HOME PLANET<input id="homeName" maxlength="40" value="Aster" spellcheck="false"></label><label>CAPITAL SETTLEMENT<input id="capitalName" maxlength="40" value="First Landing" spellcheck="false"></label></div>
+      <div class="open-expedition"><span>✳ &nbsp; OPEN-ENDED EXPEDITION</span><p>Keep finding worlds for as long as you like, up to 500. End at any time. Only the planets you actually discover will appear in your exported map.</p></div>
+      <label class="full-label">EXPEDITION CHARTER<select id="charter"><option value="balanced">General survey · balanced starting resources</option><option value="science">Scientific mission · more knowledge and fuel</option><option value="settlement">Settlement ship · more construction supplies</option></select></label>
+      <div class="start-steps"><strong>YOUR FIRST THREE ACTIONS</strong><span><b>1</b> Tap a signal</span><span><b>2</b> Chart the planet</span><span><b>3</b> Choose a survey</span></div>
+      <div class="start-note"><span>✧</span><span>Biomes and terrain are assigned by discovery. You can optionally re-roll terrain later in Settings.</span></div>
+      <div class="modal-buttons"><button class="button-primary" id="startButton">Begin the survey <span>↗</span></button><button class="quiet-button" id="continueButton" hidden>Continue previous voyage</button></div>
+    </div></div>
+  </div>
+
+  <div class="modal-backdrop hidden" id="finishOverlay"><div class="finish-modal"><span class="tiny-label accent-label">END OF AN EXPEDITION</span><h2 id="finishTitle">Your little galaxy.</h2><p id="finishText"></p><div id="finishStats" class="finish-stats"></div><div class="finish-actions"><button class="button-primary" data-action="export">Export galaxy map ↗</button><button class="button-outline" data-action="continue">Return to chart</button></div><small>Export contains only planet placement, names, biomes, regions, routes and landmarks — no factions, goals or rules.</small></div></div>
+  <div class="modal-backdrop hidden" id="settingsOverlay"><div class="settings-modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="settings-heading"><span class="tiny-label accent-label">EXPEDITION CONTROLS</span><button class="settings-close" data-action="closeSettings" aria-label="Close settings">×</button></div>
+    <h2 id="settingsTitle">Settings.</h2><p class="settings-intro">Change the terrain of worlds you've already discovered without restarting your journey.</p>
+    <div class="settings-card"><strong>Re-roll biomes</strong><p>Choose what percentage of your charted planets should receive a different random biome.</p>
+      <label for="rerollPercent">CHARTED WORLDS TO RE-ROLL</label><div class="settings-percent"><input id="rerollPercent" type="number" min="0" max="100" step="1" value="25" inputmode="numeric"><span>%</span></div>
+      <input id="rerollRange" type="range" min="0" max="100" step="1" value="25" aria-label="Percentage of charted worlds to re-roll">
+      <p class="settings-preview" id="rerollPreview" aria-live="polite"></p>
+      <small>Names, routes, cities and points of interest stay the same. Future signals are not affected. New terrain changes resource yields and construction costs.</small>
+    </div>
+    <div class="settings-actions"><button class="button-outline" data-action="closeSettings">Cancel</button><button class="button-primary" id="rerollButton" data-action="rerollBiomes">Re-roll selected worlds ↻</button></div>
+    <p class="settings-backup">Tip: Save your voyage before re-rolling if you want to keep a copy of the original terrain.</p>
+  </div></div>
+  <div class="modal-backdrop hidden" id="helpOverlay"><div class="help-modal"><span class="tiny-label accent-label">FIELD HANDBOOK</span><h2>How to play</h2><div class="help-content"><p><b>01 — Pick a signal.</b> Use the signal buttons below the map or tap a dotted circle. Before travelling, you can spend 6 knowledge to <em>Analyze signal</em>. This reveals its research potential and makes the trip cost 1 less fuel, but never reveals its biome.</p><p><b>02 — Chart the planet.</b> Press <em>Chart this world</em> to spend fuel and discover it. The planet appears on the map, with a biome chosen by the game, not by you.</p><p><b>03 — Choose a survey approach.</b> Each new world can be surveyed once. <em>Orbital pass</em> is cheap, <em>Field study</em> is balanced, and <em>Deep expedition</em> needs more supplies but returns more science. Harsh worlds are costlier to investigate.</p><p><b>04 — Follow field assignments.</b> The optional assignment card rewards discovering worlds, analyzing signals and performing surveys. Completing one provides resources and reveals another. Research lets you upgrade sensors, drives and field equipment.</p><p><b>05 — Develop selectively.</b> Cities and points of interest are optional. They produce resources and appear in your exported map, but there is no goal to build on every planet. Leaving most worlds unbuilt is a perfectly good strategy.</p><p><b>06 — Manage your resources.</b> Actions advance the expedition cycle and collect income. <em>Advance a cycle</em> waits for a smaller resupply if you're short on resources. Analyze and survey wisely to earn knowledge and fund new journeys.</p><p><b>07 — End whenever you choose.</b> You may chart up to 500 worlds or stop much sooner. <em>Export map</em> saves only the worlds you actually discovered, with your names, cities, landmarks and links—not gameplay assignments or rules.</p><p><b>Tips.</b> Rename any world, city or landmark. Settings can re-roll a percentage of charted worlds' biomes. Progress autosaves in this browser; Save/Load transfers voyages between devices. Drag to pan and use +/− to zoom.</p></div><button class="button-primary" data-action="closeHelp">Back to the stars</button></div></div>
+  <input id="loadInput" type="file" accept=".json,application/json" hidden>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="game.js" defer></script>
+</body>
+</html>
